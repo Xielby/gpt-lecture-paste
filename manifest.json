@@ -1,7 +1,7 @@
 {
   "id": "gpt-lecture-paste",
-  "name": "GPT 讲义粘贴",
-  "version": "1.0.0",
+  "name": "GPT Lecture Paste",
+  "version": "1.0.1",
   "minAppVersion": "1.8.0",
   "description": "Paste GPT responses as editable Markdown with math, tables, diagrams, and interactive lecture figures.",
   "author": "Bingyan Liu",

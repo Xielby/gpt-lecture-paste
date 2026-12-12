@@ -1,4 +1,4 @@
-# GPT 讲义粘贴
+# GPT Lecture Paste · GPT 讲义粘贴
 
 把带有 LaTeX 公式、表格和图示的 GPT 回答粘贴成可编辑的 Obsidian 笔记。插件适用于从聊天界面复制的 Markdown 和富文本，命令面板使用中文。
 
@@ -10,8 +10,8 @@
 
 - **复制 Markdown**。适合包含标题、列表、数学公式、代码或 Mermaid 图的回答。代码块和行内代码会保留，文件与截图由 Obsidian 按常规方式粘贴。
 - **复制网页选区**。选中图示和相邻正文一起复制。剪贴板中的公式标注可恢复为 LaTeX，受支持的分栏、SVG 和静态图形会保存到笔记。
-- **修复既有笔记**。选中文字，在命令面板运行 **GPT 讲义粘贴：整理选中内容**。可使用系统撤销快捷键恢复选区。
-- **插入完整 HTML 图表**。复制或选中独立 HTML 源码，运行 **GPT 讲义粘贴：插入 HTML 图表源码**。将图表使用的脚本、样式和图片包含在源码中。
+- **修复既有笔记**。选中文字，在命令面板运行 **GPT Lecture Paste：整理选中内容**。可使用系统撤销快捷键恢复选区。
+- **插入完整 HTML 图表**。复制或选中独立 HTML 源码，运行 **GPT Lecture Paste：插入 HTML 图表源码**。将图表使用的脚本、样式和图片包含在源码中。
 
 插件提供 `gpt-flow`、`gpt-figure`、`gpt-angle`、`gpt-gram` 和 `gpt-html` 代码块。下例会显示夹角滑块和两个单位向量的内积。
 
@@ -25,7 +25,7 @@
 
 ## 安装
 
-从本仓库的 GitHub Release 下载同一版本的 `main.js`、`manifest.json`、`styles.css`，放入仓库的 `.obsidian/plugins/gpt-lecture-paste/`。打开 **设置 → 第三方插件**，刷新列表，启用 **GPT 讲义粘贴**。
+从本仓库的 GitHub Release 下载同一版本的 `main.js`、`manifest.json`、`styles.css`，放入仓库的 `.obsidian/plugins/gpt-lecture-paste/`。打开 **设置 → 第三方插件**，刷新列表，启用 **GPT Lecture Paste**。
 
 ## 数据与网络
 
