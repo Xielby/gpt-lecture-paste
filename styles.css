@@ -1,0 +1,52 @@
+/* Scope all layout rules to blocks owned by this plugin. */
+.gpt-lecture-flow, .gpt-lecture-widget, .gpt-lecture-figure {
+  color: var(--text-normal);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.gpt-lecture-flow, .gpt-lecture-widget {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  padding: clamp(10px, 2%, 18px);
+  margin-block: .6em 1em;
+  background: var(--background-primary);
+}
+.gpt-lecture-flow { display: grid; gap: 6px; }
+.gpt-lecture-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.gpt-lecture-card {
+  flex: 1 1 9em; min-width: 0; text-align: center; padding: .55em .65em;
+  border: 1px solid var(--background-modifier-border); border-radius: 8px;
+  line-height: 1.55; overflow-wrap: anywhere; overflow-x: auto;
+}
+.gpt-lecture-first { background: var(--background-secondary); border-color: transparent; }
+.gpt-lecture-edge { text-align: center; color: var(--text-muted); line-height: 1.4; }
+.gpt-lecture-arrow { display: block; font-size: 1.15em; line-height: 1.05; }
+.gpt-lecture-header, .gpt-lecture-ticks, .gpt-lecture-stats { display: flex; justify-content: space-between; align-items: baseline; gap: .5em; }
+.gpt-lecture-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+.gpt-lecture-widget .gpt-lecture-angle-plot { display: block; width: min(100%, 350px); height: auto; margin: .25em auto; }
+.gpt-lecture-angle-plot path { fill: none; }
+.gpt-lecture-axis, .gpt-lecture-unit { stroke: var(--text-faint); stroke-width: 1; }
+.gpt-lecture-unit { stroke-dasharray: 3 4; }
+.gpt-lecture-arc { stroke: var(--text-muted); stroke-width: 1.5; }
+.gpt-lecture-vector-u, .gpt-lecture-vector-v { stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.8; }
+.gpt-lecture-vector-u { stroke: var(--color-blue, #4d83bd); }
+.gpt-lecture-vector-v { stroke: var(--color-green, #4b9579); }
+.gpt-lecture-widget .gpt-lecture-slider { display: block; width: 100%; margin: .65em 0 .3em; }
+.gpt-lecture-ticks, .gpt-lecture-stats span, .gpt-lecture-caption { color: var(--text-muted); font-size: var(--font-ui-small); }
+.gpt-lecture-stats { margin-top: .7em; }
+.gpt-lecture-stats > div { flex: 1; padding: .5em .75em; border-radius: 6px; background: var(--background-secondary); }
+.gpt-lecture-stats strong { display: block; font-variant-numeric: tabular-nums; }
+.gpt-lecture-gram { overflow: auto; margin-block: .7em; }
+.gpt-lecture-gram table { margin: auto; width: 100%; border-spacing: 3px; border-collapse: separate; }
+.gpt-lecture-gram :is(th,td) { padding: .1em; text-align: center; background: transparent; border: none; }
+.gpt-lecture-gram button { width: 100%; min-width: 2.4em; height: 2.2em; font-family: var(--font-text); font-size: 1em; box-shadow: none; }
+.gpt-lecture-gram button.gpt-lecture-diagonal { background: var(--background-modifier-hover); }
+.gpt-lecture-gram button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--interactive-accent); }
+.gpt-lecture-cell-formula { padding: .3em; text-align: center; }
+.gpt-lecture-cell-formula mjx-container[display="true"] { margin: .25em 0; }
+.gpt-lecture-figure { overflow: auto; }
+.gpt-lecture-figure img { max-width: 100%; height: auto; vertical-align: middle; }
+.gpt-lecture-figure [data-gpt-display] { display: block; }
+.gpt-lecture-figure [data-gpt-display] mjx-container { margin: .35em 0; }
+.gpt-lecture-html { display: block; width: 100%; height: 20em; border: 1px solid var(--background-modifier-border); border-radius: 8px; background: white; }
+@media print { .gpt-lecture-flow, .gpt-lecture-widget { break-inside: avoid; } }
