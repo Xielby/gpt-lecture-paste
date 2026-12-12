@@ -3,14 +3,18 @@ const { Prec } = require('@codemirror/state');
 const { EditorView } = require('@codemirror/view');
 
 function pasteContent({ plain = '', markdown = '', html = '' }, doc, force = false) {
+  // Answer Bridge already supplied editable Markdown. Avoid running legacy text heuristics over it.
+  const answer = [plain, markdown].find(value => value.trimStart().startsWith(AnswerCodec.header));
+  if (answer) return answer.trimStart().slice(AnswerCodec.header.length).trim() + '\n';
   const ownCopy = html.includes('<!-- obsidian -->');
-  if (ownCopy || hasTransportEscapes(plain)) {
+  const hasMathSource = html.includes('data-math-source=');
+  if (ownCopy || (!hasMathSource && hasTransportEscapes(plain))) {
     const normalized = normalizeMarkdown(plain);
     return force || normalized !== plain ? normalized : null;
   }
-  if (html && /<(?:(?:pre|figure|svg|math|mjx-container)\b|[^>]*(?:data-(?:math|tex|latex|mermaid)|katex|grid|flex))|\\[(\[]|\$/.test(html)) {
+  if (html && /<(?:(?:pre|figure|svg|math|mjx-container)\b|[^>]*(?:data-(?:math|tex|latex|mermaid)|katex|grid|flex))|\\[(\[]|\$|知识链|流程图|证明流程|知识脉络|推导流程|[Ff]lowchart|[Pp]roof outline/.test(html)) {
     const rich = readRichHTML(html, doc, htmlToMarkdown);
-    if (rich && (!markdown || /`{3,}gpt-figure\b/.test(rich))) {
+    if (rich && (!markdown || /`{3,}gpt-(?:figure|flow|geometry)\b/.test(rich))) {
       // A browser may use a single pre element as the carrier for an entire Markdown document.
       const isSource = /^`{3,}(?:markdown|md)?\n/.test(rich) && /^(?:\\?#{1,6}\s|\|.+\|\s*$)/m.test(plain) &&
         plain.trim() === rich.replace(/^`{3,}(?:markdown|md)?\n/, '').replace(/\n`{3,}\s*$/, '').trim();
@@ -43,6 +47,16 @@ function tableContext(text, current, before, after) {
   return convertMath(withBars, makeTokens(withBars).prefix).slice(2, -2);
 }
 
+// Leave the caret outside a final generated block so Live Preview can draw it.
+// Separate the first block from any preceding text on the insertion line.
+function prepareInsertion(text, current, from) {
+  if (!text || !/^`{3,}gpt-(?:flow|geometry|angle|gram|figure|widget|html)\b/m.test(text)) return text;
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  if (/^`{3,}gpt-/.test(text) && current.slice(current.lastIndexOf('\n', from-1)+1, from).trim()) text = eol + text;
+  if (/\n`{3,}[ \t]*$/.test(text)) text += eol;
+  return text;
+}
+
 function handlePaste(event, cm) {
   const data = event.clipboardData;
   if (event.defaultPrevented || !data || data.files?.length || cm.state.readOnly ||
@@ -56,6 +70,7 @@ function handlePaste(event, cm) {
     const line = cm.state.doc.lineAt(from);
     text = tableContext(text, line.text, line.number > 1 ? cm.state.doc.line(line.number - 1).text : '',
       line.number < cm.state.doc.lines ? cm.state.doc.line(line.number + 1).text : '');
+    text = prepareInsertion(text, cm.state.doc.toString(), from);
     cm.dispatch({ ...cm.state.replaceSelection(text), userEvent: 'input.paste', scrollIntoView: true });
     event.preventDefault();
     return true;
@@ -85,7 +100,7 @@ class GPTLecturePaste extends Plugin {
     this.registerEditorExtension(Prec.highest(EditorView.domEventHandlers({ paste: handlePaste })));
     for (const [language, render] of [
       ['gpt-flow', renderFlow], ['gpt-angle', renderAngle], ['gpt-gram', renderGram],
-      ['gpt-figure', renderFigure], ['gpt-html', renderHTMLFigure]
+      ['gpt-figure', renderFigure], ['gpt-geometry', renderGeometry], ['gpt-html', renderHTMLFigure], ['gpt-widget', renderAnswerWidget]
     ]) this.registerMarkdownCodeBlockProcessor(language, render);
     this.addCommand({
       id: 'insert-html-figure', name: '插入 HTML 图表源码',
@@ -98,7 +113,7 @@ class GPTLecturePaste extends Plugin {
         if (!selection) { new Notice('请先选中要整理的讲义内容。'); return; }
         const text = normalizeMarkdown(selection);
         if (text === selection) { new Notice('选区已是可用的 Markdown。'); return; }
-        editor.replaceSelection(text, 'input.paste');
+        editor.replaceSelection(prepareInsertion(text, editor.getValue(), editor.posToOffset(editor.getCursor('from'))), 'input.paste');
       }
     });
     this.addCommand({
@@ -116,7 +131,7 @@ class GPTLecturePaste extends Plugin {
           }
           const text = canInsertAt(content, editor.posToOffset(from), editor.posToOffset(to))
             ? pasteContent(formats, doc, true) : formats.plain;
-          if (text) editor.replaceSelection(text, 'input.paste');
+          if (text) editor.replaceSelection(prepareInsertion(text, content, editor.posToOffset(from)), 'input.paste');
           else new Notice('剪贴板中没有可插入的文本。图片可直接使用系统粘贴。');
         } catch { new Notice('当前无法读取剪贴板，请在笔记中使用系统粘贴。'); }
       }

@@ -47,9 +47,15 @@ async function renderFlow(source, el) {
       continue;
     }
     const row = addEl(flow, 'div', 'gpt-lecture-row');
-    for (const column of group.split(/\n[ \t]*\|\|[ \t]*\n/)) {
+    const columns = group.split(/\n[ \t]*\|\|[ \t]*\n/);
+    const planes = complementPair(columns);
+    if (planes) row.classList.add('gpt-lecture-planes');
+    for (const [columnIndex, column] of columns.entries()) {
       const card = addEl(row, 'div', 'gpt-lecture-card' + (index === 0 ? ' gpt-lecture-first' : ''));
-      for (const line of column.split('\n')) inlineContent(addEl(card, 'div'), line);
+      for (const [lineIndex, line] of column.split('\n').entries()) {
+        inlineContent(addEl(card, 'div'), line);
+        if (planes && lineIndex === planes[columnIndex].line) drawComplement(card, planes[columnIndex]);
+      }
     }
   }
   await finishRenderMath();

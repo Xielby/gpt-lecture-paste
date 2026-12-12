@@ -99,16 +99,16 @@ function staticNode(source, doc) {
 
 function markMath(root, doc) {
   let count = 0;
-  const selector = '.katex-display,.katex,mjx-container,math,[data-tex],[data-latex],[data-math],script[type^="math/tex"]';
+  const selector = '.katex-display,.katex,mjx-container,math,[data-tex],[data-latex],[data-math],[data-math-source],script[type^="math/tex"]';
   for (const el of root.querySelectorAll(selector)) {
     if (!root.contains(el) || el.closest('pre,code')) continue;
     const math = el.matches('math') ? el : el.querySelector('math');
-    const tex = el.getAttribute('data-tex') || el.getAttribute('data-latex') || el.getAttribute('data-math') ||
+    const tex = el.getAttribute('data-math-source') || el.getAttribute('data-tex') || el.getAttribute('data-latex') || el.getAttribute('data-math') ||
       el.querySelector('annotation[encoding="application/x-tex" i],annotation[encoding="application/tex" i]')?.textContent ||
       math?.getAttribute('alttext') || (el.localName === 'script' && el.textContent);
     if (!tex || !tex.trim()) continue;
     const outer = el.closest('.katex-display') || el;
-    const display = outer.matches('.katex-display,[display="true"],[display="block"],[data-math-type="block"]') ||
+    const display = outer.matches('.katex-display,[display="true"],[display="block"],[data-math-type="block"],[data-math-display="true"]') ||
       math?.getAttribute('display') === 'block' || /mode\s*=\s*display/i.test(el.getAttribute('type') || '');
     const mark = doc.createElement('span');
     mark.setAttribute('data-gpt-tex', tex.trim());
@@ -138,6 +138,8 @@ function readRichHTML(html, doc, htmlToMarkdown) {
   const root = tpl.content;
   // Use the inert template's document while cleaning the imported tree.
   const inert = root.ownerDocument, slots = makeTokens(html + root.textContent);
+  const nativeCopy = !!root.querySelector('[data-math-source]') ||
+    (!!root.querySelector('div > div > div') && /知识链|流程图|证明流程|知识脉络|推导流程|[Ff]lowchart|[Pp]roof outline/.test(root.textContent));
   let recognized = markMath(root, inert);
   root.querySelectorAll('script,style,link,object,embed,button[aria-label*="copy" i],button[data-testid*="copy" i]').forEach(e => e.remove());
   function block(el, value) {
@@ -159,7 +161,13 @@ function readRichHTML(html, doc, htmlToMarkdown) {
     }
   }
   for (const el of root.querySelectorAll('div,section,aside,figure,svg')) {
-    if (!root.contains(el) || !isLayout(el) || el.textContent.includes(slots.prefix)) continue;
+    if (!root.contains(el) || el.textContent.includes(slots.prefix)) continue;
+    if (nativeCopy && el.localName === 'div' && !isLayout(el)) {
+      const card = nativeCard(el);
+      if (card) block(el, card);
+      continue;
+    }
+    if (!isLayout(el)) continue;
     const clean = staticNode(el, inert);
     if (clean && (clean.textContent.trim() || clean.matches('svg') || clean.querySelector('svg,img,[data-gpt-tex]'))) {
       block(el, fencedBlock('gpt-figure', clean.outerHTML));
@@ -181,4 +189,94 @@ function readRichHTML(html, doc, htmlToMarkdown) {
   const wrapper = inert.createElement('div');
   wrapper.append(root);
   return slots.restore(htmlToMarkdown(wrapper.innerHTML));
+}
+
+// A copied ChatGPT card has anonymous DIV wrappers. The siblings are still
+// ordered, and a row of column wrappers is distinct from a stack of paragraphs.
+function cardText(node) {
+  if (node.nodeType === 3) return node.nodeValue;
+  if (node.nodeType !== 1) return '';
+  if (node.hasAttribute('data-gpt-tex')) {
+    const delimiter = node.hasAttribute('data-gpt-display') ? '$$' : '$';
+    const tex = node.getAttribute('data-gpt-tex').replace(/\r?\n/g, ' ');
+    return delimiter + tex + delimiter;
+  }
+  if (node.localName === 'br') return '\n';
+  const content = Array.from(node.childNodes, cardText).join('');
+  if (!content.trim()) return '';
+  if (node.matches('strong,b')) return '**' + content + '**';
+  return node.matches('div,p,label') ? '\n' + content.trim() + '\n' : content;
+}
+
+function cardLines(node) {
+  return cardText(node).split('\n').map(line => line.trim()).filter(Boolean);
+}
+
+function columnGroup(element) {
+  if (element?.localName !== 'div' || element.children.length < 2 || element.children.length > 4) return;
+  if ([...element.childNodes].some(child => child.nodeType === 3 && child.textContent.trim())) return;
+  const columns = Array.from(element.children);
+  if (!columns.every(column => column.localName === 'div' &&
+      column.children.length === 1 && column.firstElementChild.localName === 'div')) return;
+  const labels = columns.map(column => cardLines(column).join('\n'));
+  if (labels.every(Boolean)) return labels.join('\n||\n');
+}
+
+function nativeCard(el) {
+  if (el.attributes.length || el.closest('pre,code,table,li,blockquote,figure') ||
+      !el.querySelector('div') ||
+      el.querySelector(':not(div,span,strong,b,p,label,br),[style],[class]')) return;
+  const children = Array.from(el.childNodes).filter(node => node.nodeType === 1 || node.textContent.trim());
+  if (children.length < 2 || children.length > 30) return;
+  const lines = cardLines(el);
+  if (lines.length < 2 || lines.length > 50 || lines.some(line => line.includes('\x60') || line === '||')) return;
+  const plain = lines.join('\n');
+  const legacy = restoreLectureLayouts(plain);
+  if (legacy !== plain) return legacy;
+  if (!el.querySelector('[data-gpt-tex]') && !chainLabel.test(lines[0])) return;
+  if (reflectionData(lines) || isProjectionControl(lines[0]) || /^\$[^$]+\$\s*第[一1]/.test(lines[0])) {
+    return restoreCopiedLayouts(plain, makeTokens(plain).prefix);
+  }
+  if (el.querySelector('label')) return;
+  const columns = columnGroup(el);
+  if (columns) return flowBlock([columns]);
+  const groups = [];
+  let split = false;
+  for (const child of children) {
+    const group = columnGroup(child);
+    if (group) split = true;
+    const part = group || cardLines(child).join('\n');
+    if (part) groups.push(part);
+  }
+  if (groups.length < 2) return;
+  const preceding = el.previousElementSibling;
+  const heading = preceding?.matches('h1,h2,h3,h4,h5,h6') && preceding.textContent.trim();
+  if (chainLabel.test(groups[0]) ||
+      (heading && /逻辑图|流程图|推导流程|知识脉络|[Ff]lowchart|[Pp]roof outline/.test(heading) &&
+       groups.length >= 3 && groups.filter(line => line.includes('$')).length >= 2)) {
+    // Keep equations inside the same nested container together.
+    if (chainLabel.test(groups[0]) && singleEquation.test(groups[1])) groups.splice(0, 2, groups[0]+'\n'+groups[1]);
+    for (let i = 1; i < groups.length-1; i++) {
+      if (/^[^$\n*]{1,36}$/.test(groups[i]) && singleEquation.test(groups[i+1])) {
+        groups.splice(i, 2, groups[i]+'\n'+groups[i+1]);
+      }
+    }
+    if (groups.some(line => flowArrow.test(line))) return flowBlock(groups.map(line => line.replace(flowArrow, '↓ ')));
+    return flowBlock([groups.join('\n\n↓\n\n')]);
+  }
+  if (split) {
+    // A trailing caption belongs to the whole comparison, not to the last column.
+    if (groups.length === 2 && groups[0].includes('\n||\n') && !groups[1].includes('\n')) {
+      return flowBlock([groups[0]]) + '\n\n' + groups[1];
+    }
+    if (groups.some(group => /^(\*\*)?(?:已知条件|已知一|条件一)/.test(group))) {
+      return flowBlock([groups.join('\n\n↓\n\n')]);
+    }
+    return flowBlock(groups);
+  }
+  const structured = groups.filter(group => group.includes('\n'));
+  if (structured.length >= 2 && structured.every(group => group.startsWith('**'))) {
+    if (groups.length === 3 && singleEquation.test(groups[1])) return flowBlock([groups[0], '↓ '+groups[1], groups[2]]);
+    return flowBlock(groups);
+  }
 }

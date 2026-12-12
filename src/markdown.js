@@ -91,6 +91,19 @@ function normalizeTex(body, slashCount, inTable) {
     return norm ? '\\Vert ' : '\\vert ';
   });
   if (encoded) {
+    // ChatGPT escapes a Markdown subscript whose argument starts with a
+    // brace, and doubles the slash in a literal set brace. Do not rewrite
+    // ordinary TeX or intentional escapes inside \text{...}.
+    if (slashCount === 2) {
+      tex = tex.replace(/(?<!\\)\\_(?=\{|\\[A-Za-z])/g, '_')
+        .replace(/(?<!\\)\\\\([{}])/g, '\\$1');
+    }
+    // In the plain-text flavor of a native copy, a matrix row separator can
+    // acquire a third slash. Keep real TeX commands such as \\ \alpha intact.
+    if (slashCount === 2 && /\\begin\{(?:[pbBvV]?matrix|aligned|cases|array)\}/.test(body)) {
+      tex = tex.replace(/(?<!\\)\\{3}(?=\s|[0-9+&(-]|[a-zA-Z](?![a-zA-Z]))/g, '\\\\')
+        .replace(/(?<!\\)\\{5}(?=[a-zA-Z]{2,})/g, '\\\\\\');
+    }
     tex = tex.replace(/\\{2,}([_<>])/g, '$1')
       .replace(/\\{4,}/g, run => '\\'.repeat(run.length >= 8 ? 3 : 2));
     // Some copy buttons double every command as well as the delimiters.
@@ -173,7 +186,11 @@ function normalizeMarkdown(source) {
   const tokens = makeTokens(text);
   let work = protectMarkdown(text, tokens, transport);
   if (transport) work = unescapeMarkup(work);
+  else if (work.includes('\\\\(') || work.includes('\\\\[')) {
+    work = work.replace(/&#(?:x20|32);(\*\*)/gi, '$1 ').replace(/(\*\*)&#(?:x20|32);/gi, ' $1');
+  }
   work = convertMath(work, tokens.prefix);
   work = restoreLectureLayouts(work);
+  work = restoreCopiedLayouts(work, tokens.prefix);
   return tokens.restore(work).replace(/\n/g, eol);
 }
