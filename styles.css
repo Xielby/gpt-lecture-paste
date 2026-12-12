@@ -11,7 +11,7 @@
   margin-block: .6em 1em;
   background: var(--background-primary);
 }
-.gpt-lecture-flow { display: grid; gap: 6px; }
+.gpt-lecture-flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .gpt-lecture-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .gpt-lecture-card {
   flex: 1 1 9em; min-width: 0; text-align: center; padding: .55em .65em;
@@ -19,6 +19,21 @@
   line-height: 1.55; overflow-wrap: anywhere; overflow-x: auto;
 }
 .gpt-lecture-first { background: var(--background-secondary); border-color: transparent; }
+.gpt-lecture-planes { gap: 1em; }
+.gpt-lecture-planes > .gpt-lecture-card {
+  flex-basis: 14em;
+  text-align: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.gpt-lecture-planes > .gpt-lecture-card > div + div { margin-top: .4em; }
+.gpt-lecture-plane, .gpt-lecture-plot { display: block; height: auto; margin: .4em auto; }
+.gpt-lecture-plane { width: min(100%, 360px); }
+.gpt-lecture-plot { width: min(100%, 460px); }
+.gpt-lecture-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .4em; }
+.gpt-lecture-actions button[aria-pressed="true"] { background: var(--interactive-accent); color: var(--text-on-accent); }
+.gpt-lecture-widget .gpt-lecture-caption { margin-block: .6em .25em; }
 .gpt-lecture-edge { text-align: center; color: var(--text-muted); line-height: 1.4; }
 .gpt-lecture-arrow { display: block; font-size: 1.15em; line-height: 1.05; }
 .gpt-lecture-header, .gpt-lecture-ticks, .gpt-lecture-stats { display: flex; justify-content: space-between; align-items: baseline; gap: .5em; }
@@ -30,7 +45,7 @@
 .gpt-lecture-arc { stroke: var(--text-muted); stroke-width: 1.5; }
 .gpt-lecture-vector-u, .gpt-lecture-vector-v { stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.8; }
 .gpt-lecture-vector-u { stroke: var(--color-blue, #4d83bd); }
-.gpt-lecture-vector-v { stroke: var(--color-green, #4b9579); }
+.gpt-lecture-vector-v { stroke: var(--text-normal, #212121); }
 .gpt-lecture-widget .gpt-lecture-slider { display: block; width: 100%; margin: .65em 0 .3em; }
 .gpt-lecture-ticks, .gpt-lecture-stats span, .gpt-lecture-caption { color: var(--text-muted); font-size: var(--font-ui-small); }
 .gpt-lecture-stats { margin-top: .7em; }
@@ -50,3 +65,11 @@
 .gpt-lecture-figure [data-gpt-display] mjx-container { margin: .35em 0; }
 .gpt-lecture-html { display: block; width: 100%; height: 20em; border: 1px solid var(--background-modifier-border); border-radius: 8px; background: white; }
 @media print { .gpt-lecture-flow, .gpt-lecture-widget { break-inside: avoid; } }
+
+.ab-widget{max-width:100%;font:13px/1.55 system-ui,-apple-system,"PingFang SC",sans-serif;color:inherit;overflow:hidden;border-radius:12px}
+.ab-controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:var(--background-secondary,var(--wash,#f5f5f5));border-radius:9px;margin-bottom:6px}
+.ab-controls[hidden]{display:none!important}.ab-label{font-size:12px;flex:1;min-width:120px;opacity:.86}.ab-label.ab-warn{color:var(--text-warning,var(--warning,#985b16));opacity:1}
+.ab-widget button.ab-tool{font:500 12px/1.3 system-ui;height:auto;box-shadow:none;padding:6px 9px;background:var(--background-primary,var(--bg,white));border:1px solid var(--background-modifier-border,var(--edge,#ddd));color:inherit;cursor:pointer;border-radius:7px}
+.ab-widget button.ab-tool:hover{color:var(--text-normal,var(--on,#202020));border-color:currentColor}
+.ab-widget iframe.ab-frame{display:block;border:none;width:100%;max-width:100%;max-height:3000px;border-radius:6px;background:white}
+.ab-widget:fullscreen{overflow:auto;background:var(--bg,white);padding:4vh 5vw}.ab-widget:fullscreen .ab-frame{width:100%;height:85vh!important}
