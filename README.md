@@ -1,25 +1,70 @@
 # GPT Lecture Paste · GPT 讲义粘贴
 
-把带有 LaTeX 公式、表格和图示的 GPT 回答粘贴成可编辑的 Obsidian 笔记。插件适用于从聊天界面复制的 Markdown 和富文本，命令面板使用中文。
+把 GPT 回答粘贴成可编辑的 Obsidian 笔记，保留标题、LaTeX 公式、表格和代码。配合 Answer Bridge 还能带走网页图片、SVG 矢量图、分栏和受支持的交互图表。
 
 > [!IMPORTANT]
-> **要完整复制 GPT 对话中的单条回答，请同时安装 [Chrome 扩展「单篇阅读 · Answer Bridge」](https://github.com/Xielby/answer-bridge/releases/latest)。**
+> **要从 ChatGPT 网页完整复制图文和交互内容，需要同时安装 [免费 Chrome 扩展「单篇阅读 · Answer Bridge」](https://github.com/Xielby/answer-bridge/releases/download/1.1.0/answer-bridge-1.1.0.zip) 和 [Obsidian 插件 GPT Lecture Paste](https://github.com/Xielby/gpt-lecture-paste/releases/download/1.2.0/gpt-lecture-paste-1.2.0.zip)。**
 >
-> ChatGPT 网页和 Codex App 自带的复制功能可能只提供文字与部分格式，遗漏图片、SVG、分栏布局或交互组件。Obsidian 插件只能处理剪贴板实际收到的内容。只粘贴普通 Markdown、公式和表格时，可以单独使用本插件。
->
-> 安装扩展后刷新 ChatGPT 网页，点击目标回答下的 **完整复制**，在 Obsidian 笔记空行按 **⌘V** 或 **Ctrl+V**。当前每次采集一条回答。受访问限制的图片和未提供源码或可记录状态的交互组件仍可能需要手动补充。
+> ChatGPT 网页和 Codex App 自带的复制功能可能漏掉图片、布局或交互源码。请在 Chrome 中打开网页版原回答，使用扩展的 **完整复制**。只粘贴普通 Markdown、公式和表格时，单独使用 Obsidian 插件即可。
+
+## 如何完整复制一条回答
+
+**深度拷贝入口在回答最下方。** 等回复生成完毕，在原生图标下方新增的一排按钮里，点击最左边的 **完整复制**。每次复制一条回答。
+
+![示例回答末尾，原生复制图标下方是扩展新增的完整复制、独立阅读和记录交互按钮，左侧完整复制处于悬停状态](docs/chrome-copy.png)
+
+1. [下载免费 Chrome 扩展（ZIP）](https://github.com/Xielby/answer-bridge/releases/download/1.1.0/answer-bridge-1.1.0.zip) 并解压。在 `chrome://extensions/` 打开「开发者模式」，点击「加载已解压的扩展程序」，选择含 `manifest.json` 的 `answer-bridge` 文件夹。保留该文件夹，刷新 ChatGPT 网页。
+2. 在 Obsidian 中[安装并启用 GPT Lecture Paste](#安装) 1.2.0 或更新版本。
+3. 点击上图中的 **完整复制**。在笔记的空行按 **⌘V** 或 **Ctrl+V**，移开光标或切换到阅读视图。无需另设粘贴快捷键。
+
+## 网页图片和 SVG 的复制效果
+
+左边的地球照片来自网页，右边的入射角示意图是 SVG。粘贴后，两栏图文和下方的公式都保留在笔记里。点击任一截图可放大查看。
+
+| Chrome 中的示例回答 | 粘贴到 Obsidian 后的阅读视图 |
+| --- | --- |
+| ![复制前，网页照片与入射角 SVG 左右排列，底部有完整复制按钮](docs/chrome-media.png) | ![复制后，Obsidian 笔记保留了照片、矢量图、图注和角度公式](docs/obsidian-media.png) |
+
+**复制后先看提示。** 这次两张图都保存成功了。如果看到缺失或低清提示，请在原页重试，或在独立阅读页补图后再复制。
+
+![复制完成提示，矢量图和网络图片各保存 1 张，画面替代或低清 0，缺失 0](docs/chrome-receipt.png)
+
+演示使用本地示例回答和测试笔记库。扩展实际注入了工具栏，通过允许跨域读取的测试地址加载了 [NASA 阿波罗 17 号拍摄的地球照片](https://images.nasa.gov/details/as17-148-22727)。实际网页中的图片可能受登录状态、链接有效期或跨域限制影响。
+
+## 粘贴后还能拖动滑块吗？
+
+**能，前提是扩展取得了可独立运行的交互源码。** 下面的示例把向量图和滑块一起复制。在 Obsidian 里先看到静态预览，确认来源可信后，点击图表右上方的 **运行交互**。
+
+| Chrome 中点击「完整复制」 | Obsidian 中点击「运行交互」 |
+| --- | --- |
+| ![浏览器中的单位向量示例，夹角为 60 度，内积为 0.500，回答下方有完整复制按钮](docs/chrome-angle.png) | ![Obsidian 显示粘贴后的交互图表预览，右上方有运行交互和源码按钮](docs/obsidian-angle-preview.png) |
+
+**在 Obsidian 中实际拖动滑块**，夹角从 60° 变为 90°、120°，内积随之从 0.500 变为 0.000、−0.500。蓝色向量和投影也会跟着移动。
+
+![Obsidian 实录，拖动滑块使向量依次经过锐角、直角和钝角，内积随夹角变化](docs/obsidian-slider.gif)
+
+[下载交互示例和源码（ZIP）](https://github.com/Xielby/answer-bridge/releases/download/1.1.0/answer-bridge-examples.zip)，解压后打开 `example.html`，在「内积与夹角」一节点击 **运行交互**。也可以用右上方的 **复制到 Obsidian** 在自己的笔记中试一遍。
+
+**如果没有源码**，可先在网页点 **记录交互**，操作支持的控件，停止记录后再点 **完整复制**。此时只能回放已记录的状态。依赖在线计算的组件可能仍需回到原网页。
+
+<details>
+<summary>也可以先用 Chrome 的「独立阅读」检查回答</summary>
+
+点击回答下方的 **独立阅读**，在新标签页检查图片和交互，再点击右上方的 **复制到 Obsidian**。下图来自配套示例。
+
+![独立阅读页中可见目录、交互图和右上角的复制到 Obsidian 按钮，示例夹角为 120 度](docs/reader-demo.png)
+
+</details>
+
+## 编辑和保存图表
+
+正文和数学公式可以直接编辑。扩展复制的图片和组件数据会压缩到笔记中的 `gpt-widget` 代码块里，请保留这些代码块和插件。已保存的图片无需额外的附件目录。若已取得完整的 HTML 文件，可在独立阅读页点 **补充 HTML**，再复制到笔记。
+
+本插件使用内嵌的 DOMPurify 净化预览内容。点击 **运行交互** 后，源码在隔离的沙箱中打开。网络服务和远程脚本会受到限制。
+
+## 普通粘贴与讲义图示
 
 ![在 Obsidian 中渲染的讲义知识图](docs/overview.png)
-
-## 与 Chrome 单篇阅读协作
-
-从 1.2.0 起，在 ChatGPT 网页的单条回答下选择配套扩展提供的「完整复制」，再在笔记空行使用系统粘贴键。可在实时预览和阅读视图中查看原位置的多栏图、内嵌图片、SVG、原生折叠和组件。此路径直接接收扩展提供的 Markdown，并保留 gpt-widget 组件。它不对内容应用旧版的课题识别规则。
-
-带源码的组件在静态预览上方显示「运行交互」。请只运行可信源码。对没有源码的控件，扩展可记录部分操作并回放已经记录的状态。无法获取的动态组件需要在单篇阅读页补充独立 HTML 后再次复制。图片与组件数据压缩到笔记中，无需额外附件目录。编辑正文时请保留对应代码块。
-
-本插件使用内嵌的 DOMPurify 净化预览内容，保留其许可声明。交互源码通过隔离的沙箱 iframe 打开。网络服务、依赖远程脚本的组件和未记录的状态不能保证离线运行。
-
-## 使用
 
 仅粘贴普通 Markdown 时，点击 ChatGPT 回答底部的**复制**按钮，切换到 Obsidian 的笔记编辑区，在空行按 **⌘V** 或 **Ctrl+V**。也可以运行 **从剪贴板粘贴 GPT 内容**，按个人习惯为它绑定快捷键。实时预览会在光标移开后显示公式和图表，阅读视图可连续查看整篇。
 
@@ -44,7 +89,7 @@
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/Xielby/gpt-lecture-paste/releases/latest) 下载同一版本的 `main.js`、`manifest.json`、`styles.css`，放入仓库的 `.obsidian/plugins/gpt-lecture-paste/`。打开 **设置 → 第三方插件**，刷新列表，启用 **GPT Lecture Paste**。
+[下载插件 ZIP](https://github.com/Xielby/gpt-lecture-paste/releases/download/1.2.0/gpt-lecture-paste-1.2.0.zip) 并解压，或从 [GitHub Releases](https://github.com/Xielby/gpt-lecture-paste/releases/latest) 下载同一版本的 `main.js`、`manifest.json`、`styles.css`，放入仓库的 `.obsidian/plugins/gpt-lecture-paste/`。打开 **设置 → 第三方插件**，刷新列表，启用 **GPT Lecture Paste**。
 
 ## 数据与网络
 
@@ -56,7 +101,7 @@
 
 ## English
 
-For a full copy of a single ChatGPT response, install [Answer Bridge for Chrome](https://github.com/Xielby/answer-bridge/releases/latest), refresh ChatGPT on the web, select **完整复制**, then paste into a blank line in Obsidian. The built-in copy buttons in ChatGPT on the web and in the Codex app may omit images, multi-column layouts and interactive elements. The extension is optional for plain Markdown, math and tables. Version 1.2 also supports Answer Bridge Markdown with embedded widgets, sandboxed HTML, and recorded interactions. The plugin converts LaTeX delimiters, preserves code and Mermaid, and imports supported math and diagrams from HTML or Markdown. It can rebuild some lecture diagrams from grouped text and formulas, including orthogonal complements, reflections, and projections. Images and arbitrary widgets missing from the clipboard may need a separate screenshot. The commands and example lecture layouts are in Chinese.
+For a full copy of a single ChatGPT response, install the free [Answer Bridge for Chrome](https://github.com/Xielby/answer-bridge/releases/latest), refresh ChatGPT on the web, select **完整复制**, then paste into a blank line in Obsidian. The built-in copy buttons in ChatGPT on the web and in the Codex app may omit images, multi-column layouts and interactive elements. The extension is optional for plain Markdown, math and tables. Version 1.2 also supports Answer Bridge Markdown with embedded widgets, sandboxed HTML, and recorded interactions. The plugin converts LaTeX delimiters, preserves code and Mermaid, and imports supported math and diagrams from HTML or Markdown. It can rebuild some lecture diagrams from grouped text and formulas, including orthogonal complements, reflections, and projections. Images and arbitrary widgets missing from the clipboard may need a separate screenshot. The commands and example lecture layouts are in Chinese.
 
 Processing takes place locally. Viewing remote images requests those images from their original hosts. Self-contained HTML figures can run their embedded scripts in a sandboxed frame.
 
