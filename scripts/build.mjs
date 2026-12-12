@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
-const modules = ['markdown', 'profiles', 'lesson', 'rich', 'render', 'html-figure', 'main'];
+const modules = ['markdown', 'profiles', 'lesson', 'layouts', 'rich', 'render', 'geometry', 'html-figure', 'answer-widget', 'main'];
 const sources = await Promise.all(
   modules.map(name => readFile(new URL('src/' + name + '.js', root), 'utf8'))
 );
