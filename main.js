@@ -676,11 +676,14 @@ function readRichHTML(html, doc, htmlToMarkdown) {
   const tpl = doc.createElement('template');
   tpl.innerHTML = html;
   const root = tpl.content;
+  // Ophel marks the heading with data-gh-inline-bookmark and the control with a class.
+  const bookmarks = root.querySelectorAll('.gh-inline-bookmark:not(pre *, code *)');
+  for (const bookmark of bookmarks) bookmark.remove();
   // Use the inert template's document while cleaning the imported tree.
   const inert = root.ownerDocument, slots = makeTokens(html + root.textContent);
   const nativeCopy = !!root.querySelector('[data-math-source]') ||
     (!!root.querySelector('div > div > div') && /知识链|流程图|证明流程|知识脉络|推导流程|[Ff]lowchart|[Pp]roof outline/.test(root.textContent));
-  let recognized = markMath(root, inert);
+  let recognized = bookmarks.length + markMath(root, inert);
   root.querySelectorAll('script,style,link,object,embed,button[aria-label*="copy" i],button[data-testid*="copy" i]').forEach(e => e.remove());
   function block(el, value) {
     const paragraph = inert.createElement('p');
@@ -1620,7 +1623,8 @@ function pasteContent({ plain = '', markdown = '', html = '' }, doc, force = fal
     const normalized = normalizeMarkdown(plain);
     return force || normalized !== plain ? normalized : null;
   }
-  if (html && /<(?:(?:pre|figure|svg|math|mjx-container)\b|[^>]*(?:data-(?:math|tex|latex|mermaid)|katex|grid|flex))|\\[(\[]|\$|知识链|流程图|证明流程|知识脉络|推导流程|[Ff]lowchart|[Pp]roof outline/.test(html)) {
+  const hasBookmark = html.includes('gh-inline-bookmark');
+  if (hasBookmark || /<(?:(?:pre|figure|svg|math|mjx-container)\b|[^>]*(?:data-(?:math|tex|latex|mermaid)|katex|grid|flex))|\\[(\[]|\$|知识链|流程图|证明流程|知识脉络|推导流程|[Ff]lowchart|[Pp]roof outline/.test(html)) {
     const rich = readRichHTML(html, doc, htmlToMarkdown);
     if (rich && (!markdown || /`{3,}gpt-(?:figure|flow|geometry)\b/.test(rich))) {
       // A browser may use a single pre element as the carrier for an entire Markdown document.
@@ -1632,7 +1636,7 @@ function pasteContent({ plain = '', markdown = '', html = '' }, doc, force = fal
   const raw = markdown || plain;
   if (raw) {
     const normalized = normalizeMarkdown(raw);
-    if (normalized !== raw || (markdown && markdown !== plain)) return normalized;
+    if (normalized !== raw || (markdown && (markdown !== plain || hasBookmark))) return normalized;
   }
   if (!force) return null;
   return markdown || (html ? htmlToMarkdown(html) : plain);
