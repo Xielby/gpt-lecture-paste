@@ -11,5 +11,9 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "linkedom": "^0.18.12",
+    "turndown": "^7.2.5"
   }
 }

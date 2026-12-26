@@ -12,7 +12,8 @@ function pasteContent({ plain = '', markdown = '', html = '' }, doc, force = fal
     const normalized = normalizeMarkdown(plain);
     return force || normalized !== plain ? normalized : null;
   }
-  if (html && /<(?:(?:pre|figure|svg|math|mjx-container)\b|[^>]*(?:data-(?:math|tex|latex|mermaid)|katex|grid|flex))|\\[(\[]|\$|知识链|流程图|证明流程|知识脉络|推导流程|[Ff]lowchart|[Pp]roof outline/.test(html)) {
+  const hasBookmark = html.includes('gh-inline-bookmark');
+  if (hasBookmark || /<(?:(?:pre|figure|svg|math|mjx-container)\b|[^>]*(?:data-(?:math|tex|latex|mermaid)|katex|grid|flex))|\\[(\[]|\$|知识链|流程图|证明流程|知识脉络|推导流程|[Ff]lowchart|[Pp]roof outline/.test(html)) {
     const rich = readRichHTML(html, doc, htmlToMarkdown);
     if (rich && (!markdown || /`{3,}gpt-(?:figure|flow|geometry)\b/.test(rich))) {
       // A browser may use a single pre element as the carrier for an entire Markdown document.
@@ -24,7 +25,7 @@ function pasteContent({ plain = '', markdown = '', html = '' }, doc, force = fal
   const raw = markdown || plain;
   if (raw) {
     const normalized = normalizeMarkdown(raw);
-    if (normalized !== raw || (markdown && markdown !== plain)) return normalized;
+    if (normalized !== raw || (markdown && (markdown !== plain || hasBookmark))) return normalized;
   }
   if (!force) return null;
   return markdown || (html ? htmlToMarkdown(html) : plain);

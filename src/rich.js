@@ -136,11 +136,14 @@ function readRichHTML(html, doc, htmlToMarkdown) {
   const tpl = doc.createElement('template');
   tpl.innerHTML = html;
   const root = tpl.content;
+  // Ophel marks the heading with data-gh-inline-bookmark and the control with a class.
+  const bookmarks = root.querySelectorAll('.gh-inline-bookmark:not(pre *, code *)');
+  for (const bookmark of bookmarks) bookmark.remove();
   // Use the inert template's document while cleaning the imported tree.
   const inert = root.ownerDocument, slots = makeTokens(html + root.textContent);
   const nativeCopy = !!root.querySelector('[data-math-source]') ||
     (!!root.querySelector('div > div > div') && /知识链|流程图|证明流程|知识脉络|推导流程|[Ff]lowchart|[Pp]roof outline/.test(root.textContent));
-  let recognized = markMath(root, inert);
+  let recognized = bookmarks.length + markMath(root, inert);
   root.querySelectorAll('script,style,link,object,embed,button[aria-label*="copy" i],button[data-testid*="copy" i]').forEach(e => e.remove());
   function block(el, value) {
     const paragraph = inert.createElement('p');
